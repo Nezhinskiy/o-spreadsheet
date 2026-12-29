@@ -3,6 +3,8 @@ import {
   formatValue,
   isDateTimeFormat,
   markdownLink,
+  MAX_COL,
+  MAX_ROW,
   numberToString,
   parseDateTime,
   positionToZone,
@@ -20,9 +22,9 @@ import {
   Command,
   Direction,
   Format,
+  isMatrix,
   Locale,
   RemoveColumnsRowsCommand,
-  isMatrix,
 } from "../../../types";
 import { AbstractComposerStore } from "./abstract_composer_store";
 
@@ -262,21 +264,41 @@ export class CellComposerStore extends AbstractComposerStore {
     const missingCols = this.col + evaluated.length - numberOfCols;
 
     if (missingCols > 0) {
+      const numberOfCols = this.getters.getNumberCols(this.getters.getActiveSheetId());
+      const quantityAllowed = MAX_COL + 1 - numberOfCols;
+      if (missingCols > quantityAllowed) {
+        this.notificationStore.raiseError(
+          _t(
+            "The formula you entered will not fit in the sheet. You can only add %s more columns.",
+            quantityAllowed
+          )
+        );
+      }
       this.model.dispatch("ADD_COLUMNS_ROWS", {
         sheetId: this.sheetId,
         dimension: "COL",
         base: numberOfCols - 1,
         position: "after",
-        quantity: missingCols + 20,
+        quantity: Math.min(missingCols + 20, quantityAllowed),
       });
     }
     if (missingRows > 0) {
+      const numberOfRows = this.getters.getNumberRows(this.getters.getActiveSheetId());
+      const quantityAllowed = MAX_ROW + 1 - numberOfRows;
+      if (missingRows > quantityAllowed) {
+        this.notificationStore.raiseError(
+          _t(
+            "The formula you entered will not fit in the sheet. You can only add %s more rows.",
+            quantityAllowed
+          )
+        );
+      }
       this.model.dispatch("ADD_COLUMNS_ROWS", {
         sheetId: this.sheetId,
         dimension: "ROW",
         base: numberOfRows - 1,
         position: "after",
-        quantity: missingRows + 50,
+        quantity: Math.min(missingRows + 50, quantityAllowed),
       });
     }
   }

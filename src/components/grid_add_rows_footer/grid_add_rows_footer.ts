@@ -1,4 +1,5 @@
 import { Component, useExternalListener, useRef, useState } from "@odoo/owl";
+import { MAX_ROW } from "../../helpers";
 import { Store, useStore } from "../../store_engine";
 import { DOMFocusableElementStore } from "../../stores/DOM_focus_store";
 import { _t } from "../../translation";
@@ -55,7 +56,7 @@ export class GridAddRowsFooter extends Component<Props, SpreadsheetChildEnv> {
   }
 
   get errorMessages() {
-    return [_t("Please enter a number between 0 and 10000.")];
+    return [_t("Please enter a number between 0 and 10000.")]; //ici changer le message si j'ai atteint le max
   }
 
   onKeydown(ev: KeyboardEvent) {
@@ -80,6 +81,11 @@ export class GridAddRowsFooter extends Component<Props, SpreadsheetChildEnv> {
     const quantity = Number(this.state.inputValue);
     const activeSheetId = this.env.model.getters.getActiveSheetId();
     const rowNumber = this.env.model.getters.getNumberRows(activeSheetId);
+    const quantityAllowed = MAX_ROW + 1 - rowNumber;
+    if (quantity > quantityAllowed) {
+      this.state.errorFlag = true; // à changer
+      return;
+    }
     this.env.model.dispatch("ADD_COLUMNS_ROWS", {
       sheetId: activeSheetId,
       position: "after",

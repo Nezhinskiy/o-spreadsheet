@@ -1,5 +1,6 @@
 import { _t } from "../translation";
-import { HeaderIndex, Row } from "../types";
+import { Getters, HeaderIndex, Row } from "../types";
+import { MAX_COL, MAX_ROW } from "./coordinates";
 import { getUnquotedSheetName, isDefined } from "./misc";
 
 export function createDefaultRows(rowNumber: number): Row[] {
@@ -43,6 +44,32 @@ export function moveHeaderIndexesOnHeaderDeletion(
       return header;
     })
     .filter(isDefined);
+}
+
+export function getNumberOfRowsToInsert(getters: Getters): number {
+  let toInsert: number;
+  const activeRows = getters.getActiveRows();
+  if (activeRows.size) {
+    toInsert = activeRows.size;
+  } else {
+    const zone = getters.getSelectedZones()[0];
+    toInsert = zone.bottom - zone.top + 1;
+  }
+  const numberOfRows = getters.getNumberRows(getters.getActiveSheetId());
+  return Math.min(toInsert, MAX_ROW + 1 - numberOfRows);
+}
+
+export function getNumberOfColumnsToInsert(getters: Getters): number {
+  let toInsert: number;
+  const activeCols = getters.getActiveCols();
+  if (activeCols.size) {
+    toInsert = activeCols.size;
+  } else {
+    const zone = getters.getSelectedZones()[0];
+    toInsert = zone.right - zone.left + 1;
+  }
+  const numberOfCols = getters.getNumberCols(getters.getActiveSheetId());
+  return Math.min(toInsert, MAX_COL + 1 - numberOfCols);
 }
 
 export function getNextSheetName(existingNames: string[], baseName: string = "Sheet"): string {
